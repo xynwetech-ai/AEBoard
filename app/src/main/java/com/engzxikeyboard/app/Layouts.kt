@@ -1,4 +1,4 @@
-package com.aeboard.keyboard
+package com.engzxikeyboard.app
 
 data class Key(
     val label: String,

@@ -1,4 +1,4 @@
-package com.aeboard.keyboard
+package com.engzxikeyboard.app
 
 import android.content.ClipboardManager
 import android.content.Intent

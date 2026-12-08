@@ -3,10 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "com.aeboard.keyboard"
+    namespace = "com.engzxikeyboard.app"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.aeboard.keyboard"
+        applicationId = "com.engzxikeyboard.app"
         minSdk = 26
         targetSdk = 34
         versionCode = 2

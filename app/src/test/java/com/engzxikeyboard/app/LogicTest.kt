@@ -1,4 +1,4 @@
-package com.aeboard.keyboard
+package com.engzxikeyboard.app
 
 import org.junit.Assert.*
 import org.junit.Test

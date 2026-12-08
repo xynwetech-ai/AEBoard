@@ -8,7 +8,7 @@ Keyboard Android (IME) offline. Kotlin, satu modul, tanpa library runtime tambah
 ## Build lewat GitHub Actions
 1. Upload seluruh isi folder ini ke repo (termasuk `.github`).
 2. Tab Actions, workflow `build`.
-3. Unduh artifact `aeboard-debug-apk`, ekstrak, pasang APK.
+3. Unduh artifact `AeBoard`, ekstrak, pasang APK.
 4. Buka AeBoard, aktifkan, lalu pilih sebagai keyboard.
 
 Gradle wrapper tidak disertakan. Untuk build di perangkat (mis. COTG), tambahkan wrapper Gradle 8.7.

@@ -1,4 +1,4 @@
-package com.aeboard.keyboard
+package com.engzxikeyboard.app
 
 import android.app.Activity
 import android.app.AlertDialog
