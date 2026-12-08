@@ -12,6 +12,8 @@ class Prefs(context: Context) {
     var radius: Int get() = p.getInt("radius", 12); set(v) = put("radius", v)
     var gap: Int get() = p.getInt("gap", 5); set(v) = put("gap", v)
     var glassAlpha: Int get() = p.getInt("alpha", 70); set(v) = put("alpha", v)
+    var layout: Int get() = p.getInt("layout", 0); set(v) = put("layout", v)
+    var accent: Int get() = p.getInt("accent", 0); set(v) = put("accent", v)
     var oneHand: Int get() = p.getInt("onehand", 0); set(v) = put("onehand", v)
     var clipExpiryMin: Int get() = p.getInt("expiry", 60); set(v) = put("expiry", v)
 

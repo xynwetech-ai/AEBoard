@@ -61,11 +61,16 @@ class SettingsActivity : Activity() {
 
         title("Tampilan")
         preview = KeyboardView(this, prefs).apply {
-            rows = Layouts.letters(Field.TEXT, false, "↵")
+            rows = Layouts.letters(Field.TEXT, false, "↵", prefs.layout)
         }
         root.addView(preview)
         val styles = listOf("Liquid Glass", "Material 3", "Performance")
         button("Gaya: ${styles[prefs.style]}") { prefs.style = (prefs.style + 1) % 3; build() }
+        val colors = listOf("Biru", "Toska", "Ungu", "Merah muda")
+        button("Warna aksen: ${colors[prefs.accent]}") { prefs.accent = (prefs.accent + 1) % 4; build() }
+        val layouts = listOf("QWERTY", "AZERTY", "QWERTZ")
+        button("Layout: ${layouts[prefs.layout]}") { prefs.layout = (prefs.layout + 1) % 3; build() }
+        toggle("Popup huruf", "popup", true)
         slider("Tinggi tombol", 40, 68, prefs.keyHeight) { prefs.keyHeight = it }
         slider("Sudut tombol", 0, 24, prefs.radius) { prefs.radius = it }
         slider("Jarak tombol", 2, 10, prefs.gap) { prefs.gap = it }
@@ -74,6 +79,7 @@ class SettingsActivity : Activity() {
 
         title("Mengetik")
         toggle("Saran kata", "suggest", true)
+        toggle("Koreksi otomatis (kamus kecil)", "autoCorrect", false)
         toggle("Huruf besar otomatis", "autoCaps", true)
         toggle("Dua spasi menjadi titik", "doubleSpace", true)
         toggle("Getar", "haptic", true)

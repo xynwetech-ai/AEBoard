@@ -14,12 +14,17 @@ object Layouts {
     private val shift = Key("⇧", "SHIFT", 1.5f)
     private val del = Key("⌫", "DEL", 1.5f)
 
-    fun letters(field: Field, numberRow: Boolean, enter: String): List<List<Key>> {
+    fun letters(field: Field, numberRow: Boolean, enter: String, layout: Int = 0): List<List<Key>> {
         val rows = mutableListOf<List<Key>>()
         if (numberRow || field == Field.PASSWORD) rows += chars("1234567890")
-        rows += "qwertyuiop".mapIndexed { i, c -> Key("$c", alt = "1234567890"[i].toString()) }
-        rows += chars("asdfghjkl")
-        rows += listOf(shift) + chars("zxcvbnm") + del
+        val (top, mid, low) = when (layout) {
+            1 -> Triple("azertyuiop", "qsdfghjklm", "wxcvbn")
+            2 -> Triple("qwertzuiop", "asdfghjkl", "yxcvbnm")
+            else -> Triple("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        }
+        rows += top.mapIndexed { i, c -> Key("$c", alt = "1234567890"[i].toString()) }
+        rows += chars(mid)
+        rows += listOf(shift) + chars(low) + del
         val ent = Key(enter, "ENTER", 1.6f)
         val sym = Key("?123", "SYM", 1.4f)
         rows += when (field) {

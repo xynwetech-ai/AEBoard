@@ -38,6 +38,27 @@ object Logic {
             .map { if (prefix[0].isUpperCase()) it.replaceFirstChar(Char::uppercaseChar) else it }
     }
 
+    /** Koreksi hanya bila ada tepat satu kata kamus berjarak satu edit. */
+    fun correct(word: String): String? {
+        if (word.length < 3) return null
+        val low = word.lowercase()
+        if (low in words) return null
+        val hit = words.filter { oneEdit(low, it) }.distinct().singleOrNull() ?: return null
+        return if (word[0].isUpperCase()) hit.replaceFirstChar(Char::uppercaseChar) else hit
+    }
+
+    private fun oneEdit(a: String, b: String): Boolean {
+        if (a == b || kotlin.math.abs(a.length - b.length) > 1) return false
+        val i = a.commonPrefixWith(b).length
+        return when {
+            a.length > b.length -> a.substring(i + 1) == b.substring(i)
+            a.length < b.length -> a.substring(i) == b.substring(i + 1)
+            else -> a.substring(i + 1) == b.substring(i + 1) ||
+                (i + 1 < a.length && a[i] == b[i + 1] && a[i + 1] == b[i] &&
+                    a.substring(i + 2) == b.substring(i + 2))
+        }
+    }
+
     /** Heuristik, tidak sempurna: OTP, kartu, token, atau string mirip password. */
     fun looksSensitive(s: String): Boolean {
         val t = s.trim()

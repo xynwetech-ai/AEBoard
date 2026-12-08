@@ -18,6 +18,7 @@ class AeBoardService : InputMethodService(), KeyboardView.Listener {
     private var noSuggest = false
     private var lastShiftTap = 0L
     private var lastSpaceTap = 0L
+    private var undo: Pair<String, String>? = null // asli, hasil koreksi
 
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClip() }
     private val clipboard get() = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
@@ -44,6 +45,8 @@ class AeBoardService : InputMethodService(), KeyboardView.Listener {
             info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0 ||
             info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         panel = Panel.LETTERS
+        undo = null
+        view?.secure = isSecureEditor()
         view?.shift = Shift.OFF
         autoCaps()
         render()
@@ -109,7 +112,7 @@ class AeBoardService : InputMethodService(), KeyboardView.Listener {
             Panel.SYMBOLS -> Layouts.symbols(enter)
             Panel.LETTERS -> when (field) {
                 Field.NUMBER, Field.PHONE, Field.DATETIME -> Layouts.pad(field, enter)
-                else -> Layouts.letters(field, prefs.flag("numberRow", false), enter)
+                else -> Layouts.letters(field, prefs.flag("numberRow", false), enter, prefs.layout)
             }
         }
         updateStrip()
@@ -145,6 +148,16 @@ class AeBoardService : InputMethodService(), KeyboardView.Listener {
         val ic = currentInputConnection ?: return
         val v = view ?: return
         val code = key.code
+        val last = undo
+        undo = null
+        if (code == "DEL" && last != null &&
+            ic.getTextBeforeCursor(last.second.length + 1, 0)?.toString() == last.second + " ") {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(last.second.length + 1, 0)
+            ic.commitText(last.first, 1)
+            ic.endBatchEdit()
+            return
+        }
         when {
             code == "NONE" -> Unit
             code == "SHIFT" -> {
@@ -220,9 +233,25 @@ class AeBoardService : InputMethodService(), KeyboardView.Listener {
             before.length == 2 && before[0].isLetterOrDigit() && before[1] == ' ') {
             ic.deleteSurroundingText(1, 0)
             ic.commitText(". ", 1)
-        } else ic.commitText(" ", 1)
+        } else {
+            autoCorrect()
+            ic.commitText(" ", 1)
+        }
         lastSpaceTap = now
         autoCaps()
+    }
+
+    private fun autoCorrect() {
+        val ic = currentInputConnection ?: return
+        if (noSuggest || isSecureEditor() || !prefs.flag("autoCorrect", false)) return
+        if (!ic.getSelectedText(0).isNullOrEmpty()) return
+        val word = Logic.currentWord(ic.getTextBeforeCursor(32, 0)?.toString().orEmpty())
+        val fixed = Logic.correct(word) ?: return
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(word.length, 0)
+        ic.commitText(fixed, 1)
+        ic.endBatchEdit()
+        undo = word to fixed
     }
 
     private fun enter() {

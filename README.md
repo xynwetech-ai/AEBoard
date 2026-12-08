@@ -1,4 +1,7 @@
-# AeBoard 0.1.0
+# AeBoard 0.2.0
+
+Baru: APK di Releases, setup-java v5, koreksi otomatis (mati bawaan, batal dengan backspace),
+popup huruf, warna aksen, layout AZERTY/QWERTZ. Daftar "Belum ada" di bawah: autocorrect dasar dan popup kini sudah ada.
 
 Keyboard Android (IME) offline. Kotlin, satu modul, tanpa library runtime tambahan.
 

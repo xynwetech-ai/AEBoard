@@ -20,6 +20,7 @@ class KeyboardView(context: Context, private val prefs: Prefs) : View(context) {
     }
 
     var listener: Listener? = null
+    var secure = false
     var rows: List<List<Key>> = emptyList()
         set(v) { cancelTouch(); field = v; requestLayout(); invalidate() }
     var strip: List<Key> = emptyList()
@@ -98,7 +99,8 @@ class KeyboardView(context: Context, private val prefs: Prefs) : View(context) {
         val accent = when (style) {
             1 -> if (android.os.Build.VERSION.SDK_INT >= 31)
                 context.getColor(android.R.color.system_accent1_500) else Color.rgb(103, 80, 164)
-            else -> Color.rgb(37, 118, 210)
+            else -> intArrayOf(Color.rgb(37, 118, 210), Color.rgb(0, 132, 112),
+                Color.rgb(124, 77, 190), Color.rgb(194, 62, 108))[prefs.accent.coerceIn(0, 3)]
         }
 
         paint.shader = null
@@ -155,6 +157,19 @@ class KeyboardView(context: Context, private val prefs: Prefs) : View(context) {
                 canvas.drawText(key.alt, r.right - 7 * d, r.top + 12 * d, paint)
             }
         }
+
+        // Popup huruf; dimatikan pada field rahasia.
+        val (box, key) = pressed ?: return
+        if (secure || !prefs.flag("popup", true) || key.label.length != 1 ||
+            key.code != key.label || box.top < stripHeight) return
+        val pop = RectF(box.left, box.top - box.height() * 0.9f, box.right, box.top)
+        paint.style = Paint.Style.FILL
+        paint.color = accent
+        canvas.drawRoundRect(pop, radius, radius, paint)
+        paint.color = Color.WHITE
+        paint.textSize = 28 * d
+        val shown = if (shift != Shift.OFF) key.label.uppercase() else key.label
+        canvas.drawText(shown, pop.centerX(), pop.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
     }
 
     private fun hit(x: Float, y: Float) = boxes.firstOrNull { it.first.contains(x, y) }
