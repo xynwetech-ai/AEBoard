@@ -173,7 +173,7 @@ class AeBoardService : InputMethodService(), KeyboardView.Listener {
             code == "EMOJI" -> { panel = Panel.EMOJI; render() }
             code == "CLIP" -> if (!isSecureEditor()) { panel = Panel.CLIPBOARD; render() }
             code == "HAND" -> { prefs.oneHand = (prefs.oneHand + 1) % 3; render() }
-            code == "THEME" -> { prefs.style = (prefs.style + 1) % 3; v.invalidate() }
+            code == "THEME" -> { prefs.style = (prefs.style + 1) % Themes.names.size; v.invalidate() }
             code == "GLOBE" -> (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
             code == "SETTINGS" -> startActivity(
                 Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

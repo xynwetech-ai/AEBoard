@@ -21,6 +21,10 @@ class Prefs(context: Context) {
     fun setFlag(key: String, v: Boolean) { p.edit().putBoolean(key, v).apply() }
     private fun put(k: String, v: Int) { p.edit().putInt(k, v).apply() }
 
+    var sound: String
+        get() = p.getString("soundName", "off")!!
+        set(v) { p.edit().putString("soundName", v).apply() }
+
     var recentEmoji: List<String>
         get() = p.getString("recent", "")!!.split(" ").filter { it.isNotEmpty() }
         set(v) { p.edit().putString("recent", v.take(8).joinToString(" ")).apply() }

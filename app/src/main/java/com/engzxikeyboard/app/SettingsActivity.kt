@@ -3,6 +3,8 @@ package com.engzxikeyboard.app
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
@@ -16,6 +18,27 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         build()
+    }
+
+    @Deprecated("API bawaan Activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        val uri = data?.data ?: return
+        if (requestCode != 1 || resultCode != RESULT_OK) return
+        try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            val options = BitmapFactory.Options()
+            options.inSampleSize = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 1280)
+            val image = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            if (image == null) {
+                Toast.makeText(this, "Gambar tidak bisa dibaca", Toast.LENGTH_SHORT).show()
+                return
+            }
+            Assets.wallpaperFile(this).outputStream().use { image.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+            build()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal memuat gambar", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun build() {
@@ -64,8 +87,12 @@ class SettingsActivity : Activity() {
             rows = Layouts.letters(Field.TEXT, false, "↵", prefs.layout)
         }
         root.addView(preview)
-        val styles = listOf("Liquid Glass", "Material 3", "Performance")
-        button("Gaya: ${styles[prefs.style]}") { prefs.style = (prefs.style + 1) % 3; build() }
+        button("Gaya: ${Themes.names[prefs.style]}") { prefs.style = (prefs.style + 1) % Themes.names.size; build() }
+        button("Pilih wallpaper") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 1)
+        }
+        button("Hapus wallpaper") { Assets.wallpaperFile(this).delete(); build() }
         val colors = listOf("Biru", "Toska", "Ungu", "Merah muda")
         button("Warna aksen: ${colors[prefs.accent]}") { prefs.accent = (prefs.accent + 1) % 4; build() }
         val layouts = listOf("QWERTY", "AZERTY", "QWERTZ")
@@ -83,7 +110,10 @@ class SettingsActivity : Activity() {
         toggle("Huruf besar otomatis", "autoCaps", true)
         toggle("Dua spasi menjadi titik", "doubleSpace", true)
         toggle("Getar", "haptic", true)
-        toggle("Suara tombol", "sound", false)
+        val sounds = Assets.sounds(this)
+        val current = sounds.indexOf(prefs.sound).coerceAtLeast(0)
+        val shown = when (sounds[current]) { "off" -> "mati"; "system" -> "sistem"; else -> sounds[current] }
+        button("Suara tombol: $shown") { prefs.sound = sounds[(current + 1) % sounds.size]; build() }
 
         title("Privasi")
         root.addView(TextView(this).apply {
@@ -101,7 +131,7 @@ class SettingsActivity : Activity() {
         }
         button("Reset semua pengaturan") {
             AlertDialog.Builder(this).setMessage("Reset semua pengaturan dan riwayat?")
-                .setPositiveButton("Reset") { _, _ -> prefs.reset(); build() }
+                .setPositiveButton("Reset") { _, _ -> prefs.reset(); Assets.wallpaperFile(this).delete(); build() }
                 .setNegativeButton("Batal", null).show()
         }
 
